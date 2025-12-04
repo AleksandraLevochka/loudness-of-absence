@@ -1,0 +1,6 @@
+.img {
+    max-width: 40vw;   /* Image never exceeds 80% of viewport width */
+    height: auto;      /* Keep proportions */
+    display: block;    /* Avoid weird spacing */
+    margin: 20px auto;
+}
