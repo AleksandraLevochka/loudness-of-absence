@@ -83,6 +83,11 @@ window.addEventListener("load", () => {
         currentMetadata = getImageMetaData(img);
         console.log("NEW METADATA:", currentMetadata);
     });
+
+    if (img.complete) {
+        console.log("Initial image already loaded → generating metadata");
+        currentMetadata = getImageMetaData(img);
+    }
 });
 
 
