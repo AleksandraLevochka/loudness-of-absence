@@ -1,6 +1,7 @@
 console.log("script loaded!");
 console.log("Hello,World!");
 
+
 let activeSynth = null;          // currently playing synth
 let currentMetadata = null;      // always holds metadata for current image
 
@@ -283,5 +284,6 @@ function playImageSound(meta) {
 function mapRange(value, inMin, inMax, outMin, outMax) {
     return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
 }
+
 
 
