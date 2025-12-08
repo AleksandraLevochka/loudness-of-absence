@@ -1,6 +1,105 @@
+/* fonts: 
+
+Archetype Regular
+font-family: "archetype", serif;
+font-weight: 400;
+font-style: normal;
+
+Archetype Italic
+font-family: "archetype", serif;
+font-weight: 400;
+font-style: italic; */
+
+.navbar {
+    height: 40px;
+    width: 100%;
+    position: fixed;
+    top: 5px;
+    left: 0;
+
+    /* center the gradient better */
+    /* background: radial-gradient(circle at center,
+        rgba(255, 247, 179, 0.4) 0%,  
+        rgba(217, 183, 104, 0.4) 17%,
+        rgba(242, 232, 218, 0.4) 34%,
+        rgba(219, 213, 242, 0.4) 54%,
+        rgba(242, 232, 218, 0.4) 64%,
+        rgba(242, 242, 196, 0.4) 70%,
+        rgba(242, 232, 218, 0.4) 79%,
+        rgba(219, 213, 242, 0.4) 87%,
+        rgba(245, 218, 154, 0.4) 94%,
+        rgba(237, 232, 83, 0.4) 100%
+    ); */
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 40px;         /* equal left/right spacing */
+    box-sizing: border-box;
+
+    color: rgb(43, 37, 37);
+    z-index: 1000;
+
+    font-family: "archetype", serif;
+    font-weight: 400;
+    font-style: normal;
+
+    /* BLUR BEHIND NAV ONLY */
+    backdrop-filter: blur(6px);
+}
+
+/* Text elements */
+.nav-left,
+.nav-right {
+    font-size: 15pt;
+}
+
+/* Center element (true centering) */
+.nav-center {
+    font-size: 15pt;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap; /* ensures it stays on one line */
+}
+
+
+.content {
+    padding-top: 25px;   /* pushes image + buttons below navbar */
+}
+
+.button-wrapper {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.button-wrapper button {
+    margin: 0 8px; /* small spacing between the buttons */
+}
+
+
 .img {
-    max-width: 40vw;   /* Image never exceeds 80% of viewport width */
-    height: auto;      /* Keep proportions */
+    width: auto;  /* Image never exceeds 80% of viewport width */
+    max-height: 700px;
     display: block;    /* Avoid weird spacing */
     margin: 20px auto;
 }
+
+  
+h1 {
+    font-family: "archetype", serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 15pt;
+
+}
+
+.p {
+    font-family: "archetype", serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 10pt;
+
+}
+
