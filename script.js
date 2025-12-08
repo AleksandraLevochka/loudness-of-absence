@@ -17,7 +17,7 @@ const images = [
 
 let currentIndex = 0;
 
-// MAIN INIT
+// MAIN INIT ccode
 window.addEventListener("load", () => {
     const btn = document.getElementById("sound-btn");
     const nextBtn = document.getElementById("next-btn");
