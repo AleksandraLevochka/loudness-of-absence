@@ -1,7 +1,8 @@
 console.log("script loaded!");
 console.log("Hello,World!");
 
-let activeSynth = null;   // store currently playing synth
+let activeSynth = null;          // currently playing synth
+let currentMetadata = null;      // always holds metadata for current image
 
 // LIST OF IMAGES
 const images = [
@@ -17,7 +18,9 @@ const images = [
 
 let currentIndex = 0;
 
-// MAIN INIT ccode
+// -------------------------------------
+// MAIN INIT CODE
+// -------------------------------------
 window.addEventListener("load", () => {
     const btn = document.getElementById("sound-btn");
     const nextBtn = document.getElementById("next-btn");
@@ -27,53 +30,65 @@ window.addEventListener("load", () => {
     console.log("Button element:", btn);
     console.log("Image element found?", img);
 
+    // -------------------------------------
     // SOUND BUTTON
+    // -------------------------------------
     btn.addEventListener("click", async () => {
         console.log("Button clicked!");
-
         await Tone.start();
         console.log("AudioContext started");
 
-        const metadata = getImageMetaData(img);
-        console.log("Metadata:", metadata);
+        if (!currentMetadata) {
+            console.log("Metadata not ready yet.");
+            return;
+        }
 
-        playImageSound(metadata);
+        playImageSound(currentMetadata);
     });
 
+    // -------------------------------------
     // NEXT IMAGE BUTTON
+    // -------------------------------------
     nextBtn.addEventListener("click", () => {
         if (activeSynth) {
             activeSynth.triggerRelease();
             activeSynth.dispose();
             activeSynth = null;
         }
-    
+
         currentIndex = (currentIndex + 1) % images.length;
-        img.src = images[currentIndex];
+        img.src = images[currentIndex];  // onload updates metadata
     });
 
-    // PREV IMAGE BUTTON 
-
+    // -------------------------------------
+    // PREV IMAGE BUTTON
+    // -------------------------------------
     prevBtn.addEventListener("click", () => {
         if (activeSynth) {
             activeSynth.triggerRelease();
             activeSynth.dispose();
             activeSynth = null;
         }
-    
+
         currentIndex = (currentIndex - 1 + images.length) % images.length;
-        img.src = images[currentIndex];
+        img.src = images[currentIndex];  // onload updates metadata
     });
 
-    // IMAGE LOAD LOG
+    // -------------------------------------
+    // IMAGE LOAD → UPDATE METADATA
+    // -------------------------------------
     img.addEventListener("load", () => {
-        console.log("IMAGE LOADED EVENT FIRED!");
+        console.log("IMAGE LOADED → REFRESHING METADATA");
+        currentMetadata = getImageMetaData(img);
+        console.log("NEW METADATA:", currentMetadata);
     });
 });
 
 
-// IMAGE METADATA
 
+// -------------------------------------
+// IMAGE METADATA
+// -------------------------------------
 function getImageMetaData(img) {
     const canvas = document.createElement("canvas");
     canvas.width = img.width;
@@ -138,8 +153,10 @@ function getImageMetaData(img) {
 }
 
 
-// PLAY SOUND FOR x Amount of time 
 
+// -------------------------------------
+// EXTRA SHIMMER
+// -------------------------------------
 function addWhimsyGliss(baseFreq) {
     const bell = new Tone.Synth({
         oscillator: { type: "sine" },
@@ -156,6 +173,10 @@ function addWhimsyGliss(baseFreq) {
 }
 
 
+
+// -------------------------------------
+// PLAY SOUND
+// -------------------------------------
 function playImageSound(meta) {
 
     const noise = new Tone.NoiseSynth({
@@ -168,7 +189,6 @@ function playImageSound(meta) {
         volume: -39
     }).toDestination();
 
-    // --- tension partial (slight alert feeling)
     const tensionOsc = new Tone.Synth({
         oscillator: { type: "triangle" },
         envelope: {
@@ -181,9 +201,6 @@ function playImageSound(meta) {
     }).toDestination();
     
     noise.triggerAttackRelease(3.5);
-    // tensionOsc.triggerAttackRelease(freq * 1.06, 4);
-
-    
 
     if (activeSynth) {
         activeSynth.triggerRelease();
@@ -191,11 +208,8 @@ function playImageSound(meta) {
         activeSynth = null;
     }
 
-    // --- MAIN SYNTH (soft and atmospheric)
     const synth = new Tone.Synth({
-        oscillator: {
-            type: "sine"
-        },
+        oscillator: { type: "sine" },
         envelope: {
             attack: 0.6,
             decay: 1.2,
@@ -204,7 +218,6 @@ function playImageSound(meta) {
         }
     });
 
-    // --- FILTER (darkens brightness)
     const filter = new Tone.Filter({
         type: "lowpass",
         frequency: mapRange(meta.brightness, 0, 255, 1200, 10000),
@@ -212,42 +225,35 @@ function playImageSound(meta) {
     });
 
     const sweepLFO = new Tone.LFO({
-        frequency: 0.07,  
+        frequency: 0.07,
         min: filter.frequency.value * 0.4,
         max: filter.frequency.value * 1.3
     }).start();
     
     sweepLFO.connect(filter.frequency);
 
-    // --- CHORUS (wide, soft)
     const chorus = new Tone.Chorus({
         frequency: 0.8,
         depth: 0.6,
         wet: 0.35
     }).start();
 
-    // --- REVERB (smooth + diffused)
     const reverb = new Tone.Reverb({
         decay: mapRange(meta.saturation, 0, 1, 1.2, 4),
         wet: 0.4
     });
 
-    // --- VIBRATO (gentle)
     const vibrato = new Tone.Vibrato({
         frequency: 5,
         depth: mapRange(meta.contrast, 0, 60, 0.05, 0.3)
     });
 
-    // ---- ROUTING (serial chain → much softer)
     synth.chain(filter, vibrato, chorus, reverb, Tone.Destination);
 
-    // ---- FREQUENCY
     const freq = mapRange(meta.brightness, 0, 255, 80, 450);
 
-    // ---- DETUNE (very subtle now)
     synth.detune.value = mapRange(meta.temperature, -255, 255, -40, 40);
 
-    // ---- DARKNESS → VOLUME
     synth.volume.value = mapRange(meta.darknessRatio, 0, 1, -6, -16);
 
     if (meta.darknessRatio > 0.4) {
@@ -265,19 +271,15 @@ function playImageSound(meta) {
         rumble.triggerAttackRelease(freq * 0.25, 5);
     }
 
-    // store
     activeSynth = synth;
-
-    // play
     synth.triggerAttackRelease(freq, 6);
 
-    // soft shimmer accent ✨
     addWhimsyGliss(freq);
 }
 
 
 
-// -----------------------------------
+// -------------------------------------
 function mapRange(value, inMin, inMax, outMin, outMax) {
     return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
 }
